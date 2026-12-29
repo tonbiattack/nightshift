@@ -156,10 +156,8 @@ try {
     }
 } finally {
     [E2ENative]::SetActive($original) | Out-Null
-    foreach ($p in [E2ENative]::List()) {
-        if ($p -ne $original -and $p -ne $external -and ($plansBefore -notcontains $p)) {
-            Log "cleanup unknown plan $p rc=$([E2ENative]::Delete($p))"
-        }
+    if ($night) {
+        Log "cleanup night plan $night rc=$([E2ENative]::Delete($night))"
     }
     if (Test-Path $statePath) { Remove-Item -Force $statePath }
 }
