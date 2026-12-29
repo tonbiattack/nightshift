@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Windows.Forms;
+using Nightshift.Core.Display;
 using Nightshift.Core.Power;
 using Nightshift.Core.Service;
 using Nightshift.Core.State;
@@ -8,16 +9,24 @@ namespace Nightshift.App;
 
 internal sealed class TrayApplicationContext : ApplicationContext
 {
+    private const int NightDisplayGraceSeconds = 10;
+    private const int WakePauseSeconds = 15;
+
     private readonly ModeService _service;
     private readonly NotifyIcon _notifyIcon;
     private readonly ContextMenuStrip _menu;
     private readonly ToolStripMenuItem _nightItem;
     private readonly ToolStripMenuItem _normalItem;
+    private readonly ToolStripMenuItem _wakeItem;
     private readonly ToolStripMenuItem _exitItem;
     private readonly ToolStripMenuItem _recoverItem;
     private readonly System.Windows.Forms.Timer _refreshTimer;
     private readonly SynchronizationContext _uiContext;
     private readonly string _statePath;
+    private readonly NightDisplayGuard _displayGuard;
+    private readonly NativeDisplayNotificationSource _displayNotifications;
+    private readonly System.Windows.Forms.Timer _displayTimer;
+    private readonly HotkeyWindow _hotkeyWindow;
 
     private NightshiftStatus _status;
     private bool _busy;
@@ -25,6 +34,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private bool _exitAfterOperation;
     private bool _acWarningShown;
     private int _refreshInFlight;
+    private DateTime? _nightSince;
+    private DateTime? _wakePauseUntil;
 
     public TrayApplicationContext(ModeService service)
     {
@@ -32,19 +43,27 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _statePath = SessionStore.DefaultStateFilePath;
         _uiContext = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
 
+        _displayGuard = new NightDisplayGuard(new NativeDisplayController());
+        _displayNotifications = new NativeDisplayNotificationSource();
+        _displayNotifications.DisplayStateChanged += OnDisplayStateChanged;
+        _displayNotifications.Start();
+
         _menu = new ContextMenuStrip();
         _nightItem = new ToolStripMenuItem(Strings.MenuNight);
         _normalItem = new ToolStripMenuItem(Strings.MenuNormal);
+        _wakeItem = new ToolStripMenuItem(Strings.MenuWake);
         _exitItem = new ToolStripMenuItem(Strings.MenuExit);
         _recoverItem = new ToolStripMenuItem(Strings.MenuRecover);
 
         _nightItem.Click += (_, _) => BeginEnable();
         _normalItem.Click += (_, _) => BeginDisable();
+        _wakeItem.Click += (_, _) => BeginWake();
         _recoverItem.Click += (_, _) => BeginRecover();
         _exitItem.Click += (_, _) => BeginExit();
 
         _menu.Items.Add(_nightItem);
         _menu.Items.Add(_normalItem);
+        _menu.Items.Add(_wakeItem);
         _menu.Items.Add(_recoverItem);
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(_exitItem);
@@ -65,7 +84,78 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _refreshTimer.Tick += (_, _) => RequestRefresh();
         _refreshTimer.Start();
 
+        _displayTimer = new System.Windows.Forms.Timer { Interval = 1000 };
+        _displayTimer.Tick += (_, _) => EnforceNightDisplayPolicy();
+        _displayTimer.Start();
+
+        _hotkeyWindow = new HotkeyWindow();
+        _hotkeyWindow.Pressed += BeginWake;
+        _hotkeyWindow.Register();
+
         RequestRefresh(showRecoveryPrompt: true);
+    }
+
+    private void OnDisplayStateChanged(bool on)
+    {
+        _displayGuard.OnDisplayState(on);
+        if (!on)
+        {
+            return;
+        }
+
+        Post(EnforceNightDisplayPolicy);
+    }
+
+    private void EnforceNightDisplayPolicy()
+    {
+        if (_exiting)
+        {
+            return;
+        }
+
+        if (_status.State != NightshiftModeState.Night)
+        {
+            _displayGuard.SetNightActive(false);
+            _nightSince = null;
+            _wakePauseUntil = null;
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        _nightSince ??= now;
+
+        if (_wakePauseUntil is { } until)
+        {
+            if (now < until)
+            {
+                return;
+            }
+
+            _wakePauseUntil = null;
+            _nightSince = now - TimeSpan.FromSeconds(NightDisplayGraceSeconds);
+            _displayGuard.SetNightActive(true);
+        }
+
+        // Night mode keeps the display off even while the PC is being operated, rather than
+        // relying only on the power-plan idle timeout (which media/display power requests can defeat).
+        if (now - _nightSince.Value >= TimeSpan.FromSeconds(NightDisplayGraceSeconds))
+        {
+            _displayGuard.EnforceOff();
+        }
+    }
+
+    private void BeginWake()
+    {
+        if (_exiting || _status.State != NightshiftModeState.Night)
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        _wakePauseUntil = now.AddSeconds(WakePauseSeconds);
+        _nightSince = now;
+        _displayGuard.Wake();
+        ShowBalloon(Strings.DisplayWoken(WakePauseSeconds), ToolTipIcon.Info);
     }
 
     private void OnTrayMouseClick(object? sender, MouseEventArgs e)
@@ -212,6 +302,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
     {
         try
         {
+            _displayTimer.Stop();
+            _hotkeyWindow.Dispose();
+            _displayNotifications.Dispose();
+            _displayGuard.Wake();
             _refreshTimer.Stop();
             _notifyIcon.Visible = false;
             _notifyIcon.Dispose();
@@ -369,7 +463,28 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     private void ApplyStatus(NightshiftStatus status)
     {
+        var previousState = _status.State;
+        var wasGuarding = _displayGuard.NightActive;
         _status = status;
+        if (status.State == NightshiftModeState.Night)
+        {
+            if (previousState != NightshiftModeState.Night)
+            {
+                _displayGuard.SetNightActive(true);
+                _nightSince = DateTime.UtcNow;
+            }
+        }
+        else
+        {
+            _displayGuard.SetNightActive(false);
+            _nightSince = null;
+            _wakePauseUntil = null;
+            if (wasGuarding && status.State != NightshiftModeState.Night)
+            {
+                _displayGuard.Wake();
+            }
+        }
+
         var iconState = status.State switch
         {
             NightshiftModeState.Normal => IconState.Normal,
@@ -382,6 +497,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _notifyIcon.Text = BuildTooltip(status, iconState);
         _nightItem.Enabled = !_busy && status.State == NightshiftModeState.Normal;
         _normalItem.Enabled = !_busy && status.State == NightshiftModeState.Night;
+        _wakeItem.Enabled = !_busy && status.State == NightshiftModeState.Night;
         _recoverItem.Enabled = !_busy && status.State == NightshiftModeState.RecoveryRequired;
         _exitItem.Enabled = !_exiting;
         _recoverItem.Visible = status.State == NightshiftModeState.RecoveryRequired;

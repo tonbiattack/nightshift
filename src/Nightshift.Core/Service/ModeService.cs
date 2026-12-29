@@ -182,7 +182,7 @@ public sealed class ModeService
                     throw new PowerOperationException(PowerFailureKind.Unknown, $"夜間モードの検証に失敗しました。{verified.Message}");
                 }
 
-                return new OperationResult(true, verified, "夜間モードに切り替えました。AC電源で操作がない状態が10秒続くと画面が消灯します。");
+                return new OperationResult(true, verified, "夜間モードに切り替えました。夜間は画面を消灯したままにします（Ctrl+Alt+N で一時的に表示）。");
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
@@ -599,7 +599,7 @@ public sealed class ModeService
             state.NightPlanId, state.NightPlanName,
             state.Phase,
             onAc,
-            "夜間モードです。AC電源で操作がない状態が10秒続くと画面が消灯します。");
+            "夜間モードです。夜間は画面を消灯したままにします（Ctrl+Alt+N で一時的に表示）。");
     }
 
     private NightshiftStatus SafeStatus(NightshiftModeState fallbackState)
