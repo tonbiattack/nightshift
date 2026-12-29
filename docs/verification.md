@@ -23,6 +23,7 @@
 | 復元（元プランGUIDへ戻す / 所有プラン削除） | 成功 | 65分実行の finally で restore rc=0 / delete rc=0、残存プランなし |
 | 状態ファイル破損時に電源プランを変更しない | 成功 | `scripts/e2e-cli.ps1` の破損JSONテスト（status/recover は失敗しアクティブプラン不変）。単体テストも確認 |
 | 外部プラン変更時に勝手に切り替えない | 成功 | `scripts/e2e-cli.ps1` で別プランを手動有効化→disable が ExternalPlanChange で失敗し、recover は外部プランを維持したまま所有プランのみ整理 |
+| CLI E2E 全体 | 成功 | `scripts/e2e-cli.ps1` が 31 チェックすべて PASS（2026-12-29 15:07–15:08、終了コード0）。元プラン・DC値不変、余剰プランなし |
 | 二重起動・連打の排他 | 成功（単体テスト） | ModeServiceTests の同一インスタンス / プロセス間ミューテックス競合テスト、Trapping guard で確認 |
 | `powercfg /requests` にこのアプリの要求がないこと | 成功 | 検証中 `powercfg /requests` は空。Nightshiftは電源要求を登録しない |
 | ポリシーによる制約 | 確認 | 管理者権限の `powercfg /requestsoverride` は参照できず（管理者なし）。一般ユーザーでは空 |
@@ -76,6 +77,8 @@ pwsh -NoProfile -File scripts\e2e-cli.ps1 -LogPath "$env:TEMP\nightshift-e2e.log
 ```
 
 詳細は [scripts/e2e-cli.md](../scripts/e2e-cli.md) を参照。
+
+> 本検証環境では `C:\apps` 配下が低整合性ラベル（Low IL）で、その配下の実行ファイルから `%TEMP%` への書き込みが拒否された。E2E は CLI 出力を通常の場所へコピーしてから実行している（`-Cli` 引数）。一般的な Windows の通常ユーザー環境では発生しない。
 
 ### 4.4 手動復旧手順
 
