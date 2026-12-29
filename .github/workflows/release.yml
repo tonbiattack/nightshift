@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore Nightshift.slnx
+
+      - name: Build
+        run: dotnet build Nightshift.slnx -c Release --no-restore
+
+      - name: Unit tests
+        run: dotnet test tests/Nightshift.Core.Tests/Nightshift.Core.Tests.csproj -c Release --no-build
+
+      - name: Publish tray app (win-x64, self-contained single file)
+        run: >
+          dotnet publish src/Nightshift.App/Nightshift.App.csproj -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none -p:DebugSymbols=false -o artifacts/win-x64
+
+      - name: Publish CLI (win-x64, self-contained single file)
+        run: >
+          dotnet publish src/Nightshift.Cli/Nightshift.Cli.csproj -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none -p:DebugSymbols=false -o artifacts/win-x64
+
+      - name: Package artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Compress-Archive -Path artifacts/win-x64/* -DestinationPath dist/nightshift-win-x64.zip -Force
+
+      - name: Create release
+        run: gh release create "${{ github.ref_name }}" dist/nightshift-win-x64.zip --title "Nightshift ${{ github.ref_name }}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
