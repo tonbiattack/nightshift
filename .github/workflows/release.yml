@@ -45,8 +45,21 @@ jobs:
           New-Item -ItemType Directory -Path dist | Out-Null
           Compress-Archive -Path artifacts/win-x64/* -DestinationPath dist/nightshift-win-x64.zip -Force
 
+      - name: Build MSIX package
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+            $version = "$version.0"
+          }
+          pwsh -NoProfile -File scripts/build-msix.ps1 -Version $version
+
       - name: Create release
-        run: gh release create "${{ github.ref_name }}" dist/nightshift-win-x64.zip --title "Nightshift ${{ github.ref_name }}" --generate-notes
+        shell: pwsh
+        run: |
+          $msix = Get-ChildItem artifacts/store/*.msixupload | Select-Object -First 1
+          if (-not $msix) { throw 'MSIXUPLOAD が見つかりません' }
+          gh release create "${{ github.ref_name }}" dist/nightshift-win-x64.zip $msix.FullName --title "Nightshift ${{ github.ref_name }}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
 

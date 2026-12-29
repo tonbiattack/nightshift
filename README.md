@@ -56,6 +56,12 @@ Nightshift は組織の電源ポリシーを回避したり、手動のシャッ
 
 CI でも main ブランチのビルドを artifact として公開しています。
 
+## Microsoft Store
+
+Microsoft Store 版を準備中です。提出用の MSIX パッケージ、Store アセット、掲載文、プライバシーポリシー、提出手順は [`store/`](store/) と [docs/store-submission.md](docs/store-submission.md) にあります。
+
+Store 版は通知領域のトレイアプリのみを同梱します。CLI は GitHub Releases の zip を利用してください。
+
 ## 使い方
 
 ### トレイアプリ
@@ -120,8 +126,19 @@ CLI とトレイアプリは、自分が作成したプラン以外を削除・�
 
 ## アンインストール
 
+### GitHub Releases 版
+
 1. トレイメニューの「終了」で通常モードへ戻して終了します。
 2. 展開したフォルダと `%LOCALAPPDATA%\Nightshift\` を削除します。
+
+### Microsoft Store 版
+
+1. トレイメニューの「終了」で通常モードへ戻して終了します。
+2. Windows の「設定」>「アプリ」>「インストールされているアプリ」から Nightshift をアンインストールします。
+
+```powershell
+Get-AppxPackage Tonbiattack.Nightshift | Remove-AppxPackage
+```
 
 レジストリへの登録はありません。
 
@@ -141,12 +158,15 @@ dotnet publish src/Nightshift.App/Nightshift.App.csproj -c Release -r win-x64 --
 dotnet publish src/Nightshift.Cli/Nightshift.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/win-x64
 ```
 
-CI（`.github/workflows/ci.yml`）は Windows 上でビルド・テスト・publish を行い、`nightshift-win-x64.zip` を artifact として保存します。`v*` タグを push すると `.github/workflows/release.yml` が GitHub Release を作成します。
+CI（`.github/workflows/ci.yml`）は Windows 上でビルド・テスト・publish を行い、`nightshift-win-x64.zip` と Store 用の `nightshift-0.1.0.0-win-x64.msixupload` を artifact として保存します。`v*` タグを push すると `.github/workflows/release.yml` が GitHub Release を作成し、zip と `.msixupload` を添付します。
 
 ## ドキュメント
 
 - [仕様書](docs/spec.md)
 - [実機検証結果](docs/verification.md)
+- [Microsoft Store 提出手順](docs/store-submission.md)
+- [プライバシーポリシー](PRIVACY.md)
+- [Store 掲載文](store/listing/)
 - [CLI E2E スクリプト](scripts/e2e-cli.md)
 - [Issues](https://github.com/tonbiattack/nightshift/issues)
 
