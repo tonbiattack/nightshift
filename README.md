@@ -9,8 +9,8 @@ Windows PCで長時間動作するAIエージェントを稼働させたまま�
 ## Features
 
 - One-click toggle from the Windows notification area (left click: Night ⇄ Normal).
-- Right-click menu: 夜間モード / 通常モード / 復旧 / 終了.
-- Night mode: display idle timeout of 10 seconds; automatic idle sleep disabled while plugged in. Only a fresh duplicate of the active plan is changed; the original plan is never rewritten.
+- Right-click menu: 夜間モード / 通常モード / 画面を一時表示 (Ctrl+Alt+N) / 復旧 / 終了.
+- Night mode: display idle timeout of 10 seconds and automatic idle sleep disabled while plugged in. While night mode is active, the tray app also keeps the display off even while the PC is operated (mouse/keyboard wake it briefly, then it is turned off again within about a second). Press `Ctrl+Alt+N` (or use the tray menu) to temporarily wake the display for 15 seconds. Only a fresh duplicate of the active plan is changed; the original plan is never rewritten.
 - Normal mode: restore the original plan by GUID and delete only the Nightshift-owned night plan.
 - Safe recovery after app crashes or interrupted operations (state file in `%LOCALAPPDATA%\Nightshift\session.json`, old `NIGHTSHIFT_STATE_FILE` override still supported for tests).
 - Local-only operation, no agent integration or cloud account required.
@@ -39,7 +39,7 @@ The CI workflow builds, tests, and uploads `nightshift-win-x64.zip`. Pushing a `
 
 ### Run
 
-- Tray app: left click the icon to toggle, right click for 夜間モード / 通常モード / 復旧 / 終了.
+- Tray app: left click the icon to toggle, right click for 夜間モード / 通常モード / 画面を一時表示 (Ctrl+Alt+N) / 復旧 / 終了. During night mode the display stays off while the PC is operated; use `Ctrl+Alt+N` to wake it temporarily (15 seconds).
 - CLI (no UI): `Nightshift.Cli.exe status|enable|disable|recover [--json]`. Exit codes: `0` success/normal-night, `1` failure or recovery required, `2` argument error.
 
 ### Exit / Uninstall

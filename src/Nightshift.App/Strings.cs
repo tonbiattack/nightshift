@@ -8,6 +8,7 @@ internal static class Strings
     public static string AppName => "Nightshift";
     public static string MenuNight => Ja ? "夜間モード" : "Night mode";
     public static string MenuNormal => Ja ? "通常モード" : "Normal mode";
+    public static string MenuWake => Ja ? "画面を一時表示 (Ctrl+Alt+N)" : "Wake display (Ctrl+Alt+N)";
     public static string MenuExit => Ja ? "終了" : "Exit";
     public static string MenuRecover => Ja ? "復旧" : "Recover";
 
@@ -52,6 +53,10 @@ internal static class Strings
     public static string SwitchingBusy => Ja
         ? "電源設定を切り替えています。完了までお待ちください。"
         : "Power settings are being changed. Please wait.";
+
+    public static string DisplayWoken(int seconds) => Ja
+        ? $"画面を一時的に点けました。{seconds}秒後に再び夜間モードの消灯制御に戻ります。"
+        : $"Display temporarily woken. Night display control resumes after {seconds} seconds.";
 
     public static string RecoveryRequiredHint(string message) => Ja
         ? $"{message}\n\n通知領域のアイコンを左クリックするか、右クリックメニューの「復旧」から復旧できます。"
