@@ -10,7 +10,7 @@ Windows PCで長時間動作するAIエージェントを稼働させたまま�
 
 - One-click toggle from the Windows notification area (left click: Night ⇄ Normal).
 - Right-click menu: 夜間モード / 通常モード / 画面を一時表示 (Ctrl+Alt+N) / 復旧 / 終了.
-- Night mode: display idle timeout of 10 seconds and automatic idle sleep disabled while plugged in. While night mode is active, the tray app also keeps the display off even while the PC is operated (mouse/keyboard wake it briefly, then it is turned off again within about a second). Press `Ctrl+Alt+N` (or use the tray menu) to temporarily wake the display for 15 seconds. Only a fresh duplicate of the active plan is changed; the original plan is never rewritten.
+- Night mode: display idle timeout of 10 seconds and automatic idle sleep disabled while plugged in. While night mode is active, the display stays on while you are operating the PC and is turned off again after 10 seconds without input (for example if the display was woken by a notification or an application). Press `Ctrl+Alt+N` (or use the tray menu) to temporarily wake the display for 15 seconds. Only a fresh duplicate of the active plan is changed; the original plan is never rewritten.
 - Normal mode: restore the original plan by GUID and delete only the Nightshift-owned night plan.
 - Safe recovery after app crashes or interrupted operations (state file in `%LOCALAPPDATA%\Nightshift\session.json`, old `NIGHTSHIFT_STATE_FILE` override still supported for tests).
 - Local-only operation, no agent integration or cloud account required.

@@ -26,6 +26,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly NightDisplayGuard _displayGuard;
     private readonly NativeDisplayNotificationSource _displayNotifications;
     private readonly System.Windows.Forms.Timer _displayTimer;
+    private readonly NativeInputIdle _inputIdle;
     private readonly HotkeyWindow _hotkeyWindow;
 
     private NightshiftStatus _status;
@@ -34,7 +35,6 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private bool _exitAfterOperation;
     private bool _acWarningShown;
     private int _refreshInFlight;
-    private DateTime? _nightSince;
     private DateTime? _wakePauseUntil;
 
     public TrayApplicationContext(ModeService service)
@@ -44,6 +44,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _uiContext = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
 
         _displayGuard = new NightDisplayGuard(new NativeDisplayController());
+        _inputIdle = new NativeInputIdle();
         _displayNotifications = new NativeDisplayNotificationSource();
         _displayNotifications.DisplayStateChanged += OnDisplayStateChanged;
         _displayNotifications.Start();
@@ -116,14 +117,11 @@ internal sealed class TrayApplicationContext : ApplicationContext
         if (_status.State != NightshiftModeState.Night)
         {
             _displayGuard.SetNightActive(false);
-            _nightSince = null;
             _wakePauseUntil = null;
             return;
         }
 
         var now = DateTime.UtcNow;
-        _nightSince ??= now;
-
         if (_wakePauseUntil is { } until)
         {
             if (now < until)
@@ -132,16 +130,12 @@ internal sealed class TrayApplicationContext : ApplicationContext
             }
 
             _wakePauseUntil = null;
-            _nightSince = now - TimeSpan.FromSeconds(NightDisplayGraceSeconds);
-            _displayGuard.SetNightActive(true);
+            _displayGuard.ResumeNightAfterWake();
         }
 
-        // Night mode keeps the display off even while the PC is being operated, rather than
-        // relying only on the power-plan idle timeout (which media/display power requests can defeat).
-        if (now - _nightSince.Value >= TimeSpan.FromSeconds(NightDisplayGraceSeconds))
-        {
-            _displayGuard.EnforceOff();
-        }
+        // Keep the display on while the user is actually operating the PC, and turn it off
+        // again after input has been idle for the grace period.
+        _displayGuard.EnforceOff(_inputIdle.GetIdleTime(), NightDisplayGraceSeconds);
     }
 
     private void BeginWake()
@@ -151,9 +145,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             return;
         }
 
-        var now = DateTime.UtcNow;
-        _wakePauseUntil = now.AddSeconds(WakePauseSeconds);
-        _nightSince = now;
+        _wakePauseUntil = DateTime.UtcNow.AddSeconds(WakePauseSeconds);
         _displayGuard.Wake();
         ShowBalloon(Strings.DisplayWoken(WakePauseSeconds), ToolTipIcon.Info);
     }
@@ -471,13 +463,11 @@ internal sealed class TrayApplicationContext : ApplicationContext
             if (previousState != NightshiftModeState.Night)
             {
                 _displayGuard.SetNightActive(true);
-                _nightSince = DateTime.UtcNow;
             }
         }
         else
         {
             _displayGuard.SetNightActive(false);
-            _nightSince = null;
             _wakePauseUntil = null;
             if (wasGuarding && status.State != NightshiftModeState.Night)
             {
@@ -532,13 +522,6 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     private void Post(Action action)
     {
-        if (_uiContext is WindowsFormsSynchronizationContext)
-        {
-            _uiContext.Post(_ => action(), null);
-        }
-        else
-        {
-            _uiContext.Post(_ => action(), null);
-        }
+        _uiContext.Post(_ => action(), null);
     }
 }
