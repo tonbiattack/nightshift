@@ -85,3 +85,18 @@ pwsh -NoProfile -File scripts\e2e-cli.ps1 -LogPath "$env:TEMP\nightshift-e2e.log
 ### 4.4 手動復旧手順
 
 [README.md](../README.md) の「復旧手順 (Recovery)」を参照。特定済みGUID（`session.json` の `originalPlanId` / `nightPlanId`）のみを操作する。
+
+## 5. Microsoft Store パッケージ検証（2026-12-30）
+
+| 項目 | 結果 | 根拠 |
+| --- | --- | --- |
+| MSIX / `.msixupload` の生成 | 成功 | `pwsh -NoProfile -File scripts/build-msix.ps1 -Version 0.1.0.0` で `artifacts/store/nightshift-0.1.0.0-win-x64.msix` と `.msixupload` を生成 |
+| パッケージ版の起動（loose registration） | 成功 | `%TEMP%\nightshift-store-test` に payload を置き、Identity `Tonbiattack.NightshiftStoreTest` で `Add-AppxPackage -Register` 後、`explorer.exe shell:AppsFolder\Tonbiattack.NightshiftStoreTest_sbagk81ekggrc!Nightshift` で起動（pid 41640） |
+| パッケージ版のトレイアイコン登録 | 成功（Medium IL の場所） | `NotifyIconSettings` に `REG 13828065481597627007 => C:\Users\teni2\AppData\Local\Temp\nightshift-store-test\Nightshift.exe` を確認 |
+| トレイメニューの表示 | 成功 | 右クリックメニューで「夜間モード / 通常モード / 画面を一時表示 (Ctrl+Alt+N) / 終了」を確認（通常モード時は復旧項目を非表示） |
+| Store 用スクリーンショット | 作成済み | `store/screenshots/01-tray-menu.png`（トレイメニュー）と `02-tray-icon.png`（通知領域常駐）を 1920x1080 で作成 |
+| Partner Center への提出 | 未実施 | 実際の提出・公開は別エージェントが行う。手順は [docs/store-submission.md](store-submission.md) |
+
+> 注意: `C:\apps` 配下は Low Integrity Level のため、そこに置いた実行ファイルでは通知領域のトレイアイコンが登録されない。同じ payload を `%TEMP%` や `C:\Users\<user>\apps` など Medium IL の場所に置くと登録される。Store からインストールされる MSIX は `WindowsApps` 配下なのでこの問題は発生しない見込み。ローカル検証は Medium IL の場所で行うこと。
+
+> Store 版にはトレイアプリのみを同梱する。CLI は GitHub Releases の zip で配布する。

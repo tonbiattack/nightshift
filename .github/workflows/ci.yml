@@ -46,9 +46,19 @@ jobs:
           Get-ChildItem artifacts/win-x64 | Select-Object Name, Length
           Compress-Archive -Path artifacts/win-x64/* -DestinationPath dist/nightshift-win-x64.zip -Force
 
+      - name: Build MSIX package
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/build-msix.ps1 -Version 0.1.0.0
+
       - uses: actions/upload-artifact@v7
         with:
           name: nightshift-win-x64
           path: dist/nightshift-win-x64.zip
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nightshift-msix
+          path: artifacts/store/nightshift-0.1.0.0-win-x64.msixupload
           if-no-files-found: error
 
