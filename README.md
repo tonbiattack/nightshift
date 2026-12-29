@@ -1,26 +1,138 @@
-# Nightshift
+<p align="center">
+  <img src="assets/icon.png" width="96" height="96" alt="Nightshift icon">
+</p>
 
-Keep your Windows PC awake overnight for long-running AI agents, while letting the display turn off after 10 seconds. Restore your original power plan when you're back.
+<h1 align="center">Nightshift</h1>
 
-Windows PCで長時間動作するAIエージェントを稼働させたまま、ディスプレイだけを短時間で消灯し、朝は元の電源設定に戻すツールです。
+<p align="center">Keep your Windows PC awake overnight for long-running AI agents, while letting the display turn off after 10 seconds.</p>
 
-> Status: MVP (Windows 11 x64 / .NET 10 LTS / WinForms tray + CLI). See [実機検証結果](docs/verification.md) and [仕様書](docs/spec.md).
+<p align="center">
+  <a href="https://github.com/tonbiattack/nightshift/actions/workflows/ci.yml"><img src="https://github.com/tonbiattack/nightshift/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/tonbiattack/nightshift" alt="License"></a>
+  <a href="https://github.com/tonbiattack/nightshift/releases"><img src="https://img.shields.io/github/v/release/tonbiattack/nightshift?display_name=tag" alt="Release"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2011%20x64-0078D4" alt="Platform">
+</p>
 
-## Features
+Windows PC で長時間動く AI エージェントやバッチ処理を稼働させたまま、ディスプレイだけを 10 秒で消灯し、朝に元の電源設定へ戻すためのツールです。通知領域のトレイアプリと、UI なしで操作できる CLI を同梱しています。
 
-- One-click toggle from the Windows notification area (left click: Night ⇄ Normal).
-- Right-click menu: 夜間モード / 通常モード / 画面を一時表示 (Ctrl+Alt+N) / 復旧 / 終了.
-- Night mode: display idle timeout of 10 seconds and automatic idle sleep disabled while plugged in. While night mode is active, the display stays on while you are operating the PC and is turned off again after 10 seconds without input (for example if the display was woken by a notification or an application). Press `Ctrl+Alt+N` (or use the tray menu) to temporarily wake the display for 15 seconds. Only a fresh duplicate of the active plan is changed; the original plan is never rewritten.
-- Normal mode: restore the original plan by GUID and delete only the Nightshift-owned night plan.
-- Safe recovery after app crashes or interrupted operations (state file in `%LOCALAPPDATA%\Nightshift\session.json`, old `NIGHTSHIFT_STATE_FILE` override still supported for tests).
-- Local-only operation, no agent integration or cloud account required.
-- English/Japanese tray labels with a single string table (`src/Nightshift.App/Strings.cs`).
+> [!NOTE]
+> 現在は MVP です。実機で確認できた範囲は [docs/verification.md](docs/verification.md) にまとめています。
 
-Nightshift does not bypass organizational power policies, prevent manual shutdown, or guarantee uninterrupted agent execution.
+## 特徴
 
-## Download / Build
+- **夜間モード**: AC 電源接続時、ディスプレイのアイドル消灯を 10 秒に設定し、アイドルスリープを無効化します。元の電源プランは書き換えず、複製した専用プランだけを変更します。
+- **操作中は点灯、止めれば再消灯**: 夜間モード中は入力がある間ディスプレイを点けたままにし、入力が 10 秒止まると再び消灯します。通知やアプリで画面が復帰しても同じルールで消灯します。
+- **一時表示**: `Ctrl+Alt+N` またはトレイメニューで 15 秒だけ画面を点灯できます。
+- **通常モード**: 元のプランを GUID で復元し、Nightshift が作成した夜間プランだけを削除します。
+- **クラッシュ復旧**: 操作途中の状態を `%LOCALAPPDATA%\Nightshift\session.json` に記録し、起動時・トレイメニュー・CLI から復旧できます。
+- **ローカル完結**: ネットワーク通信なし、アカウント不要、エージェント連携なし。
+- **表示言語**: トレイのラベルは日本語/英語（OS の UI 言語に追従）。CLI の出力は日本語です。
 
-Requires Windows 11 x64 and (only for building) .NET SDK 10.
+## 動作の仕組み
+
+Nightshift は Windows の電源プランを複製し、複製したプランの AC 設定だけを変更します。
+
+- ディスプレイのアイドル消灯: 10 秒
+- アイドルスリープ: 無効
+- 元のプランと DC（バッテリー）設定: 変更しない
+
+夜間モード中は `GetLastInputInfo` で入力の有無を監視し、入力が止まって 10 秒経過したら `SC_MONITORPOWER` でディスプレイを消灯します。画面が通知などで復帰した場合も、入力がなければ再び消灯します。`Ctrl+Alt+N` で一時的に点灯した場合は 15 秒後に夜間モードの制御へ戻ります。
+
+Nightshift は組織の電源ポリシーを回避したり、手動のシャットダウンやスリープを禁止したりしません。
+
+## 必要環境
+
+- Windows 11 x64
+- ビルドする場合のみ .NET SDK 10
+- 実行ファイルは self-contained なので、.NET のインストールは不要
+- 管理者権限は不要（`asInvoker`）
+
+## ダウンロード
+
+[Releases](https://github.com/tonbiattack/nightshift/releases) から `nightshift-win-x64.zip` を取得してください。zip には次の 2 つの実行ファイルが入っています。
+
+- `Nightshift.exe`: 通知領域のトレイアプリ
+- `Nightshift.Cli.exe`: UI なしの CLI
+
+CI でも main ブランチのビルドを artifact として公開しています。
+
+## 使い方
+
+### トレイアプリ
+
+1. zip を展開し、`Nightshift.exe` を実行します（例: `%LOCALAPPDATA%\Programs\Nightshift`）。
+2. 通知領域のアイコンを左クリックすると、夜間モードと通常モードを切り替えます。
+3. 右クリックメニュー: 夜間モード / 通常モード / 画面を一時表示 (Ctrl+Alt+N) / 復旧 / 終了。
+4. 終了時は通常モードへの復帰を試みます。失敗した場合は復旧記録を残して確認します。
+
+インストーラーはありません。スタートメニューのショートカットは必要に応じて手動で作成してください。自動起動は既定で登録されません。
+
+### CLI
+
+```powershell
+Nightshift.Cli.exe status
+Nightshift.Cli.exe enable
+Nightshift.Cli.exe disable
+Nightshift.Cli.exe recover
+Nightshift.Cli.exe status --json
+```
+
+終了コード: `0` 成功/通常・夜間、`1` 操作失敗または復旧必要、`2` 引数エラー。テスト用に環境変数 `NIGHTSHIFT_STATE_FILE` で状態ファイルを差し替えられます。
+
+## 復旧手順
+
+Nightshift は `%LOCALAPPDATA%\Nightshift\session.json` に、元のプラン GUID、Nightshift が作成した夜間プラン GUID、処理フェーズを記録します。起動時に未完了の操作があれば復旧を案内します。トレイメニューの「復旧」または CLI からも実行できます。
+
+```powershell
+Nightshift.Cli.exe status
+Nightshift.Cli.exe recover
+```
+
+### アプリが起動できない場合の手動復旧
+
+1. プラン一覧と現在のプランを確認します。
+
+   ```powershell
+   powercfg /list
+   powercfg /getactivescheme
+   ```
+
+2. 現在のプランが夜間プラン（`Nightshift Night`、`session.json` の `nightPlanId`）なら、`originalPlanId` に記録された元のプランだけを有効化します。
+
+   ```powershell
+   powercfg /setactive <originalPlanId>
+   powercfg /getactivescheme
+   ```
+
+3. 元のプランが有効になったことを確認してから、`nightPlanId` の夜間プランだけを削除します。
+
+   ```powershell
+   powercfg /delete <nightPlanId>
+   ```
+
+4. 元のプランが有効であることを確認したら、復旧記録を削除します。
+
+   ```powershell
+   Remove-Item "$env:LOCALAPPDATA\Nightshift\session.json"
+   ```
+
+CLI とトレイアプリは、自分が作成したプラン以外を削除・切り替えしません。不明なプランは削除しないでください。
+
+## アンインストール
+
+1. トレイメニューの「終了」で通常モードへ戻して終了します。
+2. 展開したフォルダと `%LOCALAPPDATA%\Nightshift\` を削除します。
+
+レジストリへの登録はありません。
+
+## 制限事項・未検証環境
+
+- 実機検証: Windows 11 Pro 10.0.26300（日本語ロケール）、標準ユーザー、AC 電源、S3 スタンバイ。詳細は [docs/verification.md](docs/verification.md)。
+- 未検証: Modern Standby (S0 low power idle)、バッテリー駆動時の挙動、ロック画面・組織ポリシー・アプリのディスプレイ要求、Windows on ARM、他言語 OS。
+- 組織の電源ポリシー、ロック画面のタイマー、ディスプレイ要求を出すアプリ、手動スリープ、Windows Update の再起動などで実際の挙動は変わり得ます。Nightshift はこれらを回避しません。`powercfg /a` と `powercfg /requests` で確認できます。
+- エージェントの起動・停止・監視は行いません。
+
+## 開発
 
 ```powershell
 dotnet build Nightshift.slnx
@@ -29,77 +141,19 @@ dotnet publish src/Nightshift.App/Nightshift.App.csproj -c Release -r win-x64 --
 dotnet publish src/Nightshift.Cli/Nightshift.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/win-x64
 ```
 
-The CI workflow builds, tests, and uploads `nightshift-win-x64.zip`. Pushing a `v*` tag creates a GitHub Release with the same zip. The zip contains two self-contained executables: `Nightshift.exe` (tray app) and `Nightshift.Cli.exe` (UI-less harness).
+CI（`.github/workflows/ci.yml`）は Windows 上でビルド・テスト・publish を行い、`nightshift-win-x64.zip` を artifact として保存します。`v*` タグを push すると `.github/workflows/release.yml` が GitHub Release を作成します。
 
-### Install (portable)
+## ドキュメント
 
-1. Extract `nightshift-win-x64.zip` to a folder you control (for example `%LOCALAPPDATA%\Programs\Nightshift`).
-2. Run `Nightshift.exe`. No installer or administrator rights are required; the app runs with `asInvoker`.
-3. Optional: create a Start Menu shortcut to `Nightshift.exe`. Do not add it to automatic startup unless you want it to run at logon.
+- [仕様書](docs/spec.md)
+- [実機検証結果](docs/verification.md)
+- [CLI E2E スクリプト](scripts/e2e-cli.md)
+- [Issues](https://github.com/tonbiattack/nightshift/issues)
 
-### Run
+## コントリビュート
 
-- Tray app: left click the icon to toggle, right click for 夜間モード / 通常モード / 画面を一時表示 (Ctrl+Alt+N) / 復旧 / 終了. During night mode the display stays off while the PC is operated; use `Ctrl+Alt+N` to wake it temporarily (15 seconds).
-- CLI (no UI): `Nightshift.Cli.exe status|enable|disable|recover [--json]`. Exit codes: `0` success/normal-night, `1` failure or recovery required, `2` argument error.
+バグ報告・機能提案は [Issues](https://github.com/tonbiattack/nightshift/issues)、変更は Pull Request でお願いします。送る前に `dotnet build` と `dotnet test` が通ることを確認してください。
 
-### Exit / Uninstall
-
-- Choose 終了 from the tray menu. It tries to restore normal mode first; if that fails it asks whether to keep the recovery record.
-- Uninstall: delete the extracted folder and `%LOCALAPPDATA%\Nightshift\` (state file). No registry entries are created.
-
-## 復旧手順 (Recovery)
-
-Nightshift keeps a recovery record at `%LOCALAPPDATA%\Nightshift\session.json` (schema: original plan GUID, owned night plan GUID, phase). The tray app checks it at startup and offers recovery. You can also recover from the tray menu or with:
-
-```powershell
-Nightshift.Cli.exe status
-Nightshift.Cli.exe recover
-```
-
-### Manual recovery when the app cannot start
-
-1. List plans and check which one is active:
-
-   ```powershell
-   powercfg /list
-   powercfg /getactivescheme
-   ```
-
-2. If the active plan is the Nightshift night plan (friendly name `Nightshift Night`, GUID recorded in `session.json` as `nightPlanId`), activate only the original plan recorded as `originalPlanId` — never a guessed GUID:
-
-   ```powershell
-   powercfg /setactive <originalPlanId from session.json>
-   powercfg /getactivescheme
-   ```
-
-3. Only after the original plan is confirmed active, delete the Nightshift-owned plan by its recorded GUID:
-
-   ```powershell
-   powercfg /delete <nightPlanId from session.json>
-   ```
-
-4. Delete the recovery record after confirming the original plan is active:
-
-   ```powershell
-   Remove-Item "$env:LOCALAPPDATA\Nightshift\session.json"
-   ```
-
-The CLI and the tray app never delete or switch to a plan that is not their own; do not delete unknown schemes.
-
-## Limitations / 未検証環境
-
-- Verified on: Windows 11 Pro 10.0.26300 (Japanese locale), standard user (not administrator), AC power, S3 standby firmware. See [docs/verification.md](docs/verification.md) for measured results and scripts.
-- Not verified / unsupported: Modern Standby (S0 low power idle) devices, battery-only behavior (Night mode is only guaranteed on AC), lock screen / policy timeouts that may override the display timeout, other localized Windows versions, Windows on ARM.
-- Organizational power policies, lock screen timers, apps holding display power requests, manual sleep/cover close/shutdown, and Windows Update restarts can change actual behavior; Nightshift does not bypass them. Use `powercfg /a` and `powercfg /requests` to inspect the machine.
-- Agent processes are not started, stopped, or monitored.
-
-## Development docs
-
-- [Requirements and technical specification (Japanese)](docs/spec.md)
-- [Real-machine verification results and procedures](docs/verification.md)
-- [CLI E2E script](scripts/e2e-cli.md)
-- [Development issues](https://github.com/tonbiattack/nightshift/issues)
-
-## License
+## ライセンス
 
 MIT. See [LICENSE](LICENSE).
