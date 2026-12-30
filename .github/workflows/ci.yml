@@ -51,7 +51,7 @@ jobs:
         run: |
           [xml]$manifest = Get-Content store/AppxManifest.xml -Raw -Encoding UTF8
           $identity = $manifest.Package.Identity
-          if ($identity.Name -ne 'tonbiattack.Nightshift') {
+          if ($identity.Name -ne 'tonbiattack.Nightshiftbytonbiattack') {
             throw "Unexpected Identity Name: $($identity.Name)"
           }
           if ($identity.Publisher -ne 'CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E') {

@@ -7,12 +7,12 @@
   xmlns:virtualization="http://schemas.microsoft.com/appx/manifest/virtualization/windows10"
   IgnorableNamespaces="uap rescap desktop6 virtualization">
   <Identity
-    Name="tonbiattack.Nightshift"
+    Name="tonbiattack.Nightshiftbytonbiattack"
     Publisher="CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E"
     Version="0.1.1.0"
     ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Nightshift</DisplayName>
+    <DisplayName>Nightshift by tonbiattack</DisplayName>
     <PublisherDisplayName>tonbiattack</PublisherDisplayName>
     <Description>Keep your Windows PC awake overnight while letting the display turn off after 10 seconds.</Description>
     <Logo>Assets\StoreLogo.png</Logo>
@@ -39,7 +39,7 @@
       Executable="Nightshift.exe"
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Nightshift"
+        DisplayName="Nightshift by tonbiattack"
         Description="Keep your Windows PC awake overnight while letting the display turn off after 10 seconds."
         BackgroundColor="#0B1220"
         Square150x150Logo="Assets\Square150x150Logo.png"
