@@ -4,7 +4,7 @@ Partner Center の「製品の説明」などにコピーして使います。�
 
 ## アプリ名
 
-Nightshift
+Nightshift by tonbiattack
 
 ## 短い説明（最大 256 文字）
 

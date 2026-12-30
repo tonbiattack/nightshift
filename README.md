@@ -139,7 +139,7 @@ CLI とトレイアプリは、自分が作成したプラン以外を削除・�
 2. Windows の「設定」>「アプリ」>「インストールされているアプリ」から Nightshift をアンインストールします。
 
 ```powershell
-Get-AppxPackage tonbiattack.Nightshift | Remove-AppxPackage
+Get-AppxPackage tonbiattack.Nightshiftbytonbiattack | Remove-AppxPackage
 ```
 
 レジストリへの登録はありません。

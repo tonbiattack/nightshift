@@ -4,7 +4,7 @@ Copy these fields into Partner Center. Actual submission and publishing are hand
 
 ## App name
 
-Nightshift
+Nightshift by tonbiattack
 
 ## Short description (max 256 characters)
 

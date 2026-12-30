@@ -7,11 +7,12 @@
 | 項目 | 値 |
 | --- | --- |
 | Partner Center アカウント | `tonbiattack` |
-| アプリ名 | `Nightshift`（予約状況は未確認。Muse が予約・確認する） |
-| Store ID | 未確認（予約後に Partner Center で確認） |
-| Package Identity Name | `tonbiattack.Nightshift` |
+| アプリ名 | `Nightshift by tonbiattack`（予約済み） |
+| Store ID | `9P51M2L3ZBR0` |
+| Package Identity Name | `tonbiattack.Nightshiftbytonbiattack` |
 | Publisher | `CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E` |
-| Package Family Name | `tonbiattack.Nightshift_e28ksxe3fc9w4` |
+| Package Family Name | `tonbiattack.Nightshiftbytonbiattack_e28ksxe3fc9w4` |
+| Publisher Display Name | `tonbiattack` |
 | Version | `0.1.1.0` |
 | 提出パッケージ | `artifacts/store/nightshift-0.1.1.0-win-x64.msixupload` |
 | 対応 OS | Windows 11 x64（ビルド 22000 以上） |
@@ -19,9 +20,10 @@
 | 提供地域 | すべての市場 |
 | ネットワーク | なし（ローカル完結） |
 | リポジトリ | https://github.com/tonbiattack/nightshift |
+| 製品IDページ | https://partner.microsoft.com/ja-jp/dashboard/products/9P51M2L3ZBR0/identity |
 
 > [!IMPORTANT]
-> Publisher は `CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E` です。`CN=Tonbiattack` ではありません。Identity Name も小文字始まりの `tonbiattack.Nightshift` です。Partner Center の予約後に表示される Identity と一致することを必ず確認してください。異なる場合は `scripts/build-msix.ps1` の `-IdentityName` / `-Publisher` で再ビルドします。
+> `Nightshift` は他の発行者が予約済みのため使用できず、代替名 `Nightshift by tonbiattack` で予約済みです。Publisher は `CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E` です（`CN=Tonbiattack` ではありません）。Identity Name も小文字始まりの `tonbiattack.Nightshiftbytonbiattack` です。Partner Center の予約後に表示される Identity と一致することを必ず確認してください。異なる場合は `scripts/build-msix.ps1` の `-IdentityName` / `-Publisher` で再ビルドします。
 
 ## 1. パッケージをビルドする
 
@@ -53,7 +55,8 @@ Get-ChildItem "$env:TEMP\nightshift-msix-check" -Recurse | Select-Object FullNam
 
 確認する項目:
 
-- `Identity Name` が `tonbiattack.Nightshift` である。
+- `Identity Name` が `tonbiattack.Nightshiftbytonbiattack` である。
+- `DisplayName`（`Properties/DisplayName` と `uap:VisualElements DisplayName`）が `Nightshift by tonbiattack` である。
 - `Publisher` が `CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E` である。
 - `Version` が 4 桁形式（`0.1.1.0`）である。
 - `Executable` が `Nightshift.exe` で、payload に存在する。
@@ -121,12 +124,13 @@ signtool sign /fd SHA256 /f "$env:TEMP\nightshift-test.pfx" /p password `
 
 ## 5. Partner Center での提出
 
-1. Partner Center にサインインし、Windows アプリの新しい提出を作成します。
-2. アプリ名 `Nightshift` を予約します（未予約の場合）。予約後に表示される Identity Name を確認します。
+1. Partner Center にサインインし、Windows アプリの提出を開きます。
+2. アプリ名は予約済みです（`Nightshift by tonbiattack`、Store ID `9P51M2L3ZBR0`、Identity `tonbiattack.Nightshiftbytonbiattack`）。
 3. パッケージの Identity を確認します。
-   - Name: `tonbiattack.Nightshift`
+   - Name: `tonbiattack.Nightshiftbytonbiattack`
    - Publisher: `CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E`
    - Version: `0.1.1.0`
+   - DisplayName: `Nightshift by tonbiattack`
 4. `artifacts/store/nightshift-0.1.1.0-win-x64.msixupload` をアップロードします。
 5. 掲載情報を入力します。`store/listing/ja-JP.md` と `store/listing/en-US.md` の内容をコピーします。「このバージョンの新機能（0.1.1）」も入力します。
 6. スクリーンショットをアップロードします。
