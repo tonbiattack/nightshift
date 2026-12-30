@@ -43,6 +43,7 @@ try {
 
     foreach ($item in @(
         @{ Name = 'StoreLogo.png'; Width = 50; Height = 50; Scale = 0.78; Background = $transparent },
+        @{ Name = 'StoreLogo-300x300.png'; Width = 300; Height = 300; Scale = 0.78; Background = $transparent },
         @{ Name = 'Square44x44Logo.png'; Width = 44; Height = 44; Scale = 0.78; Background = $transparent },
         @{ Name = 'Square150x150Logo.png'; Width = 150; Height = 150; Scale = 0.78; Background = $transparent },
         @{ Name = 'Square310x310Logo.png'; Width = 310; Height = 310; Scale = 0.78; Background = $transparent },
