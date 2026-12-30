@@ -4,6 +4,7 @@ using Nightshift.Core.Display;
 using Nightshift.Core.Power;
 using Nightshift.Core.Service;
 using Nightshift.Core.State;
+using Nightshift.Core.Tray;
 
 namespace Nightshift.App;
 
@@ -77,12 +78,17 @@ internal sealed class TrayApplicationContext : ApplicationContext
             Visible = true
         };
         _notifyIcon.MouseClick += OnTrayMouseClick;
+        EnsureTrayIconVisible();
 
         _status = new NightshiftStatus(
             NightshiftModeState.Switching, null, null, null, null, null, null, null, null, Strings.Starting);
 
         _refreshTimer = new System.Windows.Forms.Timer { Interval = 3000 };
-        _refreshTimer.Tick += (_, _) => RequestRefresh();
+        _refreshTimer.Tick += (_, _) =>
+        {
+            EnsureTrayIconVisible();
+            RequestRefresh();
+        };
         _refreshTimer.Start();
 
         _displayTimer = new System.Windows.Forms.Timer { Interval = 1000 };
@@ -94,6 +100,38 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _hotkeyWindow.Register();
 
         RequestRefresh(showRecoveryPrompt: true);
+    }
+
+    private bool _trayVisibilityDone;
+
+    private void EnsureTrayIconVisible()
+    {
+        if (_trayVisibilityDone)
+        {
+            return;
+        }
+
+        try
+        {
+            var executablePath = Environment.ProcessPath;
+            if (string.IsNullOrEmpty(executablePath))
+            {
+                return;
+            }
+
+            if (TrayVisibility.EnsurePromoted(executablePath))
+            {
+                _trayVisibilityDone = true;
+                // Promotions are read when Explorer registers the icon; re-register it once so the
+                // new IsPromoted value takes effect without restarting Explorer.
+                _notifyIcon.Visible = false;
+                _notifyIcon.Visible = true;
+            }
+        }
+        catch (Exception)
+        {
+            // Tray visibility is best-effort; never let it prevent the tray app from starting.
+        }
     }
 
     private void OnDisplayStateChanged(bool on)
