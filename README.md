@@ -139,7 +139,7 @@ CLI とトレイアプリは、自分が作成したプラン以外を削除・�
 2. Windows の「設定」>「アプリ」>「インストールされているアプリ」から Nightshift をアンインストールします。
 
 ```powershell
-Get-AppxPackage Tonbiattack.Nightshift | Remove-AppxPackage
+Get-AppxPackage tonbiattack.Nightshift | Remove-AppxPackage
 ```
 
 レジストリへの登録はありません。
@@ -160,7 +160,7 @@ dotnet publish src/Nightshift.App/Nightshift.App.csproj -c Release -r win-x64 --
 dotnet publish src/Nightshift.Cli/Nightshift.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/win-x64
 ```
 
-CI（`.github/workflows/ci.yml`）は Windows 上でビルド・テスト・publish を行い、`nightshift-win-x64.zip` と Store 用の `nightshift-0.1.0.0-win-x64.msixupload` を artifact として保存します。`v*` タグを push すると `.github/workflows/release.yml` が GitHub Release を作成し、zip と `.msixupload` を添付します。
+CI（`.github/workflows/ci.yml`）は Windows 上でビルド・テスト・publish を行い、`nightshift-win-x64.zip` と Store 用の `nightshift-0.1.1.0-win-x64.msixupload` を artifact として保存します。`v*` タグを push すると `.github/workflows/release.yml` が GitHub Release を作成し、zip と `.msixupload` を添付します。
 
 ## ドキュメント
 

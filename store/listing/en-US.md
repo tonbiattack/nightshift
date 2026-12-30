@@ -1,6 +1,6 @@
 # Microsoft Store listing (English / en-US)
 
-Copy these fields into Partner Center. Actual submission and publishing are handled by another agent.
+Copy these fields into Partner Center. Actual submission and publishing are handled by Muse.
 
 ## App name
 
@@ -33,6 +33,15 @@ Key features:
 Nightshift does not bypass organizational power policies or prevent manual shutdown or sleep. It does not require administrator privileges.
 
 The Microsoft Store version includes the tray app only. The CLI is distributed separately through GitHub Releases.
+
+## What's new in this version (0.1.1)
+
+- Initial release.
+- Night mode sets the display idle timeout to 10 seconds and disables idle sleep.
+- The display stays on while you work and turns off again after 10 seconds of inactivity.
+- Press `Ctrl+Alt+N` for a 15-second temporary wake.
+- Normal mode restores the original power plan.
+- The notification-area icon now stays visible on Windows 11.
 
 ## Features (max 20)
 
