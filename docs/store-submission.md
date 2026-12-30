@@ -13,8 +13,8 @@
 | Publisher | `CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E` |
 | Package Family Name | `tonbiattack.Nightshiftbytonbiattack_e28ksxe3fc9w4` |
 | Publisher Display Name | `tonbiattack` |
-| Version | `0.1.1.0` |
-| 提出パッケージ | `artifacts/store/nightshift-0.1.1.0-win-x64.msixupload` |
+| Version | `0.1.2.0` |
+| 提出パッケージ | `artifacts/store/nightshift-0.1.2.0-win-x64.msixupload` |
 | 対応 OS | Windows 11 x64（ビルド 22000 以上） |
 | 価格 | 無料 |
 | 提供地域 | すべての市場 |
@@ -30,13 +30,13 @@
 リポジトリのルートで次を実行します。
 
 ```powershell
-pwsh -NoProfile -File scripts/build-msix.ps1 -Version 0.1.1.0
+pwsh -NoProfile -File scripts/build-msix.ps1 -Version 0.1.2.0
 ```
 
 既定では次のファイルが生成されます。
 
-- `artifacts/store/nightshift-0.1.1.0-win-x64.msix`
-- `artifacts/store/nightshift-0.1.1.0-win-x64.msixupload`
+- `artifacts/store/nightshift-0.1.2.0-win-x64.msix`
+- `artifacts/store/nightshift-0.1.2.0-win-x64.msixupload`
 - `artifacts/store/payload/`（MSIX に含めるファイル一式）
 
 `makeappx.exe` は Windows SDK から自動検出します。見つからない場合は `-MakeAppxPath` で指定してください。
@@ -48,7 +48,7 @@ GitHub Actions の CI（`.github/workflows/ci.yml`）でも同じスクリプト
 生成した MSIX の中身を確認します。
 
 ```powershell
-Expand-Archive artifacts/store/nightshift-0.1.1.0-win-x64.msix -DestinationPath "$env:TEMP\nightshift-msix-check" -Force
+Expand-Archive artifacts/store/nightshift-0.1.2.0-win-x64.msix -DestinationPath "$env:TEMP\nightshift-msix-check" -Force
 Get-Content "$env:TEMP\nightshift-msix-check\AppxManifest.xml"
 Get-ChildItem "$env:TEMP\nightshift-msix-check" -Recurse | Select-Object FullName, Length
 ```
@@ -58,11 +58,10 @@ Get-ChildItem "$env:TEMP\nightshift-msix-check" -Recurse | Select-Object FullNam
 - `Identity Name` が `tonbiattack.Nightshiftbytonbiattack` である。
 - `DisplayName`（`Properties/DisplayName` と `uap:VisualElements DisplayName`）が `Nightshift by tonbiattack` である。
 - `Publisher` が `CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E` である。
-- `Version` が 4 桁形式（`0.1.1.0`）である。
+- `Version` が 4 桁形式（`0.1.2.0`）である。
 - `Executable` が `Nightshift.exe` で、payload に存在する。
 - `Assets` の画像がすべて存在する。
-- `runFullTrust` capability がある。
-- `unvirtualizedResources` capability と `virtualization:RegistryWriteVirtualization` の `ExcludedKey`（`HKEY_CURRENT_USER\Control Panel\NotifyIconSettings`）がある。これはパッケージ版が通知領域のトレイアイコンを表示状態に固定するために必要。
+- `runFullTrust` capability がある。`unvirtualizedResources` などの制限付き capability は含めない（Store 審査で却下されたため）。
 - `TargetDeviceFamily` が `Windows.Desktop`、`MinVersion` が `10.0.22000.0` 以上である。
 
 ## 3. ローカルで動作確認する（loose registration）
@@ -73,12 +72,12 @@ Store に提出する前に、パッケージ版をローカルで起動して�
 > `C:\apps` 配下は Low Integrity Level のため、そこに置いた実行ファイルでは通知領域のトレイアイコンが登録されません。ローカル検証は `%TEMP%` や `C:\Users\<user>\apps` など Medium IL の場所で行ってください。Store からインストールされる MSIX は `WindowsApps` 配下なのでこの問題は発生しません。
 
 > [!NOTE]
-> パッケージ版は `HKCU\Control Panel\NotifyIconSettings` の `IsPromoted` を書き込みます。MSIX のレジストリ仮想化でこの書き込みが Explorer に見えないため、`store/AppxManifest.xml` に `unvirtualizedResources` capability と `virtualization:RegistryWriteVirtualization` の `ExcludedKey` を追加しています。Partner Center で制限付き機能の理由を求められた場合は、「通知領域のトレイアイコンを常時表示にするため、ユーザー設定の `HKCU\Control Panel\NotifyIconSettings` に書き込む必要がある」と説明してください。この capability が承認されない場合は、トレイアイコンの自動表示を諦めてオーバーフロー領域の利用を案内するフォールバックが必要です。
+> Store 版では `unvirtualizedResources` を使用しない方針です。2026-12-30 の認定でこの制限付き capability が却下されたため、0.1.2.0 で削除しました。MSIX のレジストリ仮想化により `HKCU\Control Panel\NotifyIconSettings` への書き込みは Explorer に届かないため、Store 版のトレイアイコンは Windows 11 の既定どおりオーバーフロー領域に表示されます。ユーザーは必要に応じてオーバーフローから表示領域へドラッグできます。この制限は掲載文にも記載しています。
 
 ```powershell
 $testDir = Join-Path $env:TEMP 'nightshift-store-test'
 pwsh -NoProfile -File scripts/build-msix.ps1 `
-  -Version 0.1.1.0 `
+  -Version 0.1.2.0 `
   -IdentityName tonbiattack.NightshiftStoreTest `
   -OutputDirectory $testDir
 
@@ -119,7 +118,7 @@ Import-Certificate -FilePath "$env:TEMP\nightshift-test.cer" -CertStoreLocation 
 
 ```powershell
 signtool sign /fd SHA256 /f "$env:TEMP\nightshift-test.pfx" /p password `
-  artifacts/store/nightshift-0.1.1.0-win-x64.msix
+  artifacts/store/nightshift-0.1.2.0-win-x64.msix
 ```
 
 ## 5. Partner Center での提出
@@ -129,10 +128,10 @@ signtool sign /fd SHA256 /f "$env:TEMP\nightshift-test.pfx" /p password `
 3. パッケージの Identity を確認します。
    - Name: `tonbiattack.Nightshiftbytonbiattack`
    - Publisher: `CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E`
-   - Version: `0.1.1.0`
+   - Version: `0.1.2.0`
    - DisplayName: `Nightshift by tonbiattack`
-4. `artifacts/store/nightshift-0.1.1.0-win-x64.msixupload` をアップロードします。
-5. 掲載情報を入力します。`store/listing/ja-JP.md` と `store/listing/en-US.md` の内容をコピーします。「このバージョンの新機能（0.1.1）」も入力します。
+4. `artifacts/store/nightshift-0.1.2.0-win-x64.msixupload` をアップロードします。
+5. 掲載情報を入力します。`store/listing/ja-JP.md` と `store/listing/en-US.md` の内容をコピーします。「このバージョンの新機能（0.1.2）」も入力します。
 6. スクリーンショットをアップロードします。
    - `store/screenshots/01-tray-menu.png`
    - `store/screenshots/02-tray-icon.png`
@@ -153,7 +152,7 @@ signtool sign /fd SHA256 /f "$env:TEMP\nightshift-test.pfx" /p password `
 - [ ] `store/AppxManifest.xml` の Identity / Publisher / Version が Partner Center の予約情報と一致している。
 - [ ] `scripts/build-msix.ps1` で `.msix` と `.msixupload` が生成できる。
 - [ ] MSIX の中身に `Nightshift.exe` と `Assets` が含まれている。
-- [ ] `unvirtualizedResources` capability と `NotifyIconSettings` の `ExcludedKey` が含まれている。
+- [ ] `unvirtualizedResources` などの制限付き capability が含まれていない。
 - [ ] パッケージ版を Medium IL の場所で起動し、トレイアイコンが表示される。
 - [ ] 夜間モード / 通常モード / 一時表示 / 終了が動作する。
 - [ ] 終了時に元の電源プランへ戻る。
@@ -175,7 +174,7 @@ signtool sign /fd SHA256 /f "$env:TEMP\nightshift-test.pfx" /p password `
 ## 8. 既知の注意点
 
 - `C:\apps` 配下は Low IL のため、ローカル検証でトレイアイコンが表示されないことがあります。Medium IL の場所で検証してください。
-- Store 版は `unvirtualizedResources` の制限付き capability を使用します。Partner Center の審査で理由を求められる可能性があります。承認されない場合のフォールバックは、トレイアイコンの自動表示を諦めてオーバーフロー領域の利用を案内することです。
+- Store 版は `unvirtualizedResources` を使用しません（審査で却下されたため 0.1.2.0 で削除）。そのため Store 版のトレイアイコンはオーバーフロー領域に表示され、表示領域へ常時表示するにはユーザーが手動でドラッグする必要があります。
 - Store 版にはトレイアプリのみが含まれます。CLI は GitHub Releases の zip で配布します。
 - Modern Standby (S0 low power idle)、バッテリー駆動、ロック画面、組織ポリシー、Windows on ARM は未検証です。
 - 実機検証の詳細は [docs/verification.md](verification.md) を参照してください。

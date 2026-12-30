@@ -63,7 +63,7 @@ jobs:
 
       - name: Build MSIX package
         shell: pwsh
-        run: pwsh -NoProfile -File scripts/build-msix.ps1 -Version 0.1.1.0
+        run: pwsh -NoProfile -File scripts/build-msix.ps1 -Version 0.1.2.0
 
       - uses: actions/upload-artifact@v7
         with:
