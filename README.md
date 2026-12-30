@@ -73,7 +73,7 @@ Store 版は通知領域のトレイアプリのみを同梱します。CLI は 
 
 インストーラーはありません。スタートメニューのショートカットは必要に応じて手動で作成してください。自動起動は既定で登録されません。
 
-Windows 11 では新しいトレイアイコンが既定で非表示領域（オーバーフロー）に置かれます。Nightshift は起動時に `HKCU\Control Panel\NotifyIconSettings` の自身のエントリへ `IsPromoted=1` を設定し、通知領域に直接表示されるようにします。
+Windows 11 では新しいトレイアイコンが既定で非表示領域（オーバーフロー）に置かれます。GitHub Releases 版の Nightshift は起動時に `HKCU\Control Panel\NotifyIconSettings` の自身のエントリへ `IsPromoted=1` を設定し、通知領域に直接表示されるようにします。Microsoft Store 版は `unvirtualizedResources` を使用しないため、この書き込みは Explorer に反映されず、オーバーフロー領域に表示されます（必要に応じて表示領域へドラッグしてください）。
 
 ### CLI
 
@@ -160,7 +160,7 @@ dotnet publish src/Nightshift.App/Nightshift.App.csproj -c Release -r win-x64 --
 dotnet publish src/Nightshift.Cli/Nightshift.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/win-x64
 ```
 
-CI（`.github/workflows/ci.yml`）は Windows 上でビルド・テスト・publish を行い、`nightshift-win-x64.zip` と Store 用の `nightshift-0.1.1.0-win-x64.msixupload` を artifact として保存します。`v*` タグを push すると `.github/workflows/release.yml` が GitHub Release を作成し、zip と `.msixupload` を添付します。
+CI（`.github/workflows/ci.yml`）は Windows 上でビルド・テスト・publish を行い、`nightshift-win-x64.zip` と Store 用の `nightshift-0.1.2.0-win-x64.msixupload` を artifact として保存します。`v*` タグを push すると `.github/workflows/release.yml` が GitHub Release を作成し、zip と `.msixupload` を添付します。
 
 ## ドキュメント
 

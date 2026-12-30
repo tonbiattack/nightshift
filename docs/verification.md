@@ -94,7 +94,7 @@ pwsh -NoProfile -File scripts\e2e-cli.ps1 -LogPath "$env:TEMP\nightshift-e2e.log
 | MSIX / `.msixupload` の生成 | 成功 | `pwsh -NoProfile -File scripts/build-msix.ps1 -Version 0.1.0.0` で `artifacts/store/nightshift-0.1.0.0-win-x64.msix` と `.msixupload` を生成 |
 | パッケージ版の起動（loose registration） | 成功 | `%TEMP%\nightshift-store-test` に payload を置き、Identity `Tonbiattack.NightshiftStoreTest` で `Add-AppxPackage -Register` 後、`explorer.exe shell:AppsFolder\Tonbiattack.NightshiftStoreTest_sbagk81ekggrc!Nightshift` で起動（pid 41640） |
 | パッケージ版のトレイアイコン登録 | 成功（Medium IL の場所） | `NotifyIconSettings` に `REG 13828065481597627007 => C:\Users\teni2\AppData\Local\Temp\nightshift-store-test\Nightshift.exe` を確認 |
-| パッケージ版のトレイアイコン自動表示（`IsPromoted`） | 成功（2026-12-30 15:41） | `store/AppxManifest.xml` に `unvirtualizedResources` capability と `virtualization:RegistryWriteVirtualization` の `ExcludedKey`（`HKEY_CURRENT_USER\Control Panel\NotifyIconSettings`）を追加。Identity `tonbiattack.NightshiftStoreTest` で loose registration し、`HKCU\Control Panel\NotifyIconSettings\14259527116363042843` の `IsPromoted=1` と通知領域の太陽アイコン表示を確認 |
+| パッケージ版のトレイアイコン自動表示（`IsPromoted`） | 成功（2026-12-30 15:41、0.1.1.0 時点） | `store/AppxManifest.xml` に `unvirtualizedResources` capability と `virtualization:RegistryWriteVirtualization` の `ExcludedKey`（`HKEY_CURRENT_USER\Control Panel\NotifyIconSettings`）を追加。Identity `tonbiattack.NightshiftStoreTest` で loose registration し、`HKCU\Control Panel\NotifyIconSettings\14259527116363042843` の `IsPromoted=1` と通知領域の太陽アイコン表示を確認。この capability は審査で却下されたため 0.1.2.0 で削除した（§6 を参照） |
 | トレイメニューの表示 | 成功 | 右クリックメニューで「夜間モード / 通常モード / 画面を一時表示 (Ctrl+Alt+N) / 終了」を確認（通常モード時は復旧項目を非表示） |
 | Store 用スクリーンショット | 作成済み | `store/screenshots/01-tray-menu.png`（トレイメニュー）と `02-tray-icon.png`（通知領域常駐）を 1920x1080 で作成 |
 | Partner Center への提出 | 未実施 | 実際の提出・公開は別エージェントが行う。手順は [docs/store-submission.md](store-submission.md) |
@@ -102,3 +102,18 @@ pwsh -NoProfile -File scripts\e2e-cli.ps1 -LogPath "$env:TEMP\nightshift-e2e.log
 > 注意: `C:\apps` 配下は Low Integrity Level のため、そこに置いた実行ファイルでは通知領域のトレイアイコンが登録されない。同じ payload を `%TEMP%` や `C:\Users\<user>\apps` など Medium IL の場所に置くと登録される。Store からインストールされる MSIX は `WindowsApps` 配下なのでこの問題は発生しない見込み。ローカル検証は Medium IL の場所で行うこと。
 
 > Store 版にはトレイアプリのみを同梱する。CLI は GitHub Releases の zip で配布する。
+
+## 6. 認定指摘への対応（2026-12-31、0.1.2.0）
+
+Partner Center の認定結果（2026-12-30）で次の2点が指摘された。
+
+1. Search Terms（10.1.3）: Global 掲載情報のキーワードに他製品名「Windows」が含まれていた。掲載文から削除し、`store/listing/*.md` のキーワードも「ディスプレイ / display」に置き換えた。
+2. Capabilities（10.6.3）: `unvirtualizedResources` が却下された。Store 版ではこの capability を使用しない方針（選択肢 A）とし、`store/AppxManifest.xml` から `unvirtualizedResources` と `virtualization:RegistryWriteVirtualization`（`HKEY_CURRENT_USER\Control Panel\NotifyIconSettings` の ExcludedKey）を削除した。Store 版のトレイアイコンは Windows 11 の既定どおりオーバーフロー領域に表示され、表示領域へ常時表示するにはユーザーが手動でドラッグする。
+
+| 項目 | 結果 | 根拠 |
+| --- | --- | --- |
+| バージョン更新 | 成功 | `store/AppxManifest.xml` の Version を `0.1.2.0`、`src/Nightshift.App/Nightshift.App.csproj` の Version を `0.1.2` に変更。CI・README・`docs/store-submission.md` の参照も 0.1.2.0 に更新 |
+| MSIX / `.msixupload` の生成 | 成功 | `pwsh -NoProfile -File scripts/build-msix.ps1 -Version 0.1.2.0` で `artifacts/store/nightshift-0.1.2.0-win-x64.msix` と `.msixupload` を生成 |
+| パッケージ内マニフェストの検証 | 成功 | 展開した `AppxManifest.xml` で Name=`tonbiattack.Nightshiftbytonbiattack`、Publisher=`CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E`、Version=`0.1.2.0`、DisplayName=`Nightshift by tonbiattack`、Capabilities=`runFullTrust` のみ、`unvirtualizedResources` と `RegistryWriteVirtualization` が 0 件であることを確認 |
+| ビルド | 成功 | `dotnet build Nightshift.slnx -c Release` が警告 0・エラー 0 |
+| 単体テスト | 未実行（ローカル環境制約） | `dotnet test` は Testhost 起動時に `System.ComponentModel.Win32Exception (5): アクセスが拒否されました` で中止された（TestPlatform の `Process.EnsureWatchingForExit` が親プロセスを開けない）。CI の Unit tests で検証する |
