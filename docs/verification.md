@@ -97,7 +97,7 @@ pwsh -NoProfile -File scripts\e2e-cli.ps1 -LogPath "$env:TEMP\nightshift-e2e.log
 | パッケージ版のトレイアイコン自動表示（`IsPromoted`） | 成功（2026-12-30 15:41、0.1.1.0 時点） | `store/AppxManifest.xml` に `unvirtualizedResources` capability と `virtualization:RegistryWriteVirtualization` の `ExcludedKey`（`HKEY_CURRENT_USER\Control Panel\NotifyIconSettings`）を追加。Identity `tonbiattack.NightshiftStoreTest` で loose registration し、`HKCU\Control Panel\NotifyIconSettings\14259527116363042843` の `IsPromoted=1` と通知領域の太陽アイコン表示を確認。この capability は審査で却下されたため 0.1.2.0 で削除した（§6 を参照） |
 | トレイメニューの表示 | 成功 | 右クリックメニューで「夜間モード / 通常モード / 画面を一時表示 (Ctrl+Alt+N) / 終了」を確認（通常モード時は復旧項目を非表示） |
 | Store 用スクリーンショット | 作成済み | `store/screenshots/01-tray-menu.png`（トレイメニュー）と `02-tray-icon.png`（通知領域常駐）を 1920x1080 で作成 |
-| Partner Center への提出 | 未実施 | 実際の提出・公開は別エージェントが行う。手順は [docs/store-submission.md](store-submission.md) |
+| Partner Center への提出・公開 | 公開済み（2027-01-02） | Muse が提出・公開。Store ページ https://apps.microsoft.com/detail/9P51M2L3ZBR0 、v0.1.2.0、Partner Center の状態は「Microsoft Store で取り扱い中」。手順は [docs/store-submission.md](store-submission.md) |
 
 > 注意: `C:\apps` 配下は Low Integrity Level のため、そこに置いた実行ファイルでは通知領域のトレイアイコンが登録されない。同じ payload を `%TEMP%` や `C:\Users\<user>\apps` など Medium IL の場所に置くと登録される。Store からインストールされる MSIX は `WindowsApps` 配下なのでこの問題は発生しない見込み。ローカル検証は Medium IL の場所で行うこと。
 
