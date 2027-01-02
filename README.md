@@ -49,7 +49,11 @@ Nightshift は組織の電源ポリシーを回避したり、手動のシャッ
 
 ## ダウンロード
 
-[Releases](https://github.com/tonbiattack/nightshift/releases) から `nightshift-win-x64.zip` を取得してください。zip には次の 2 つの実行ファイルが入っています。
+Microsoft Store から入手できます（自動更新）。
+
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-Nightshift%20by%20tonbiattack-0067b8?logo=microsoft)](https://apps.microsoft.com/detail/9P51M2L3ZBR0)
+
+GitHub Releases からは `nightshift-win-x64.zip` も取得できます。zip には次の 2 つの実行ファイルが入っています。
 
 - `Nightshift.exe`: 通知領域のトレイアプリ
 - `Nightshift.Cli.exe`: UI なしの CLI
@@ -58,9 +62,9 @@ CI でも main ブランチのビルドを artifact として公開していま�
 
 ## Microsoft Store
 
-Microsoft Store 版を準備中です。提出用の MSIX パッケージ、Store アセット、掲載文、プライバシーポリシー、提出手順は [`store/`](store/) と [docs/store-submission.md](docs/store-submission.md) にあります。
+[Microsoft Store](https://apps.microsoft.com/detail/9P51M2L3ZBR0) で公開中です（Store ID `9P51M2L3ZBR0`、バージョン 0.1.2.0）。
 
-Store 版は通知領域のトレイアプリのみを同梱します。CLI は GitHub Releases の zip を利用してください。
+Store 版は通知領域のトレイアプリのみを同梱します。CLI は GitHub Releases の zip を利用してください。提出用の MSIX パッケージ、Store アセット、掲載文、プライバシーポリシー、提出手順は [`store/`](store/) と [docs/store-submission.md](docs/store-submission.md) にあります。
 
 ## 使い方
 

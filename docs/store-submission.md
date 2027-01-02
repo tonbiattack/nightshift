@@ -1,5 +1,7 @@
 # Microsoft Store 提出手順
 
+> ステータス: **公開済み**（2027-01-02、v0.1.2.0、Store ID `9P51M2L3ZBR0`、https://apps.microsoft.com/detail/9P51M2L3ZBR0 ）。このドキュメントは今後の更新提出のための手順書として残しています。
+
 このドキュメントは、Nightshift の Microsoft Store 提出作業を任されたエージェント（Muse / 水君）向けの手順書です。ここに書かれた値をそのまま Partner Center に入力してください。実際の提出・公開は Muse が行います。
 
 ## 0. 前提
@@ -166,10 +168,16 @@ signtool sign /fd SHA256 /f "$env:TEMP\nightshift-test.pfx" /p password `
 
 ## 7. 公開後の確認
 
-- Store ページが公開されたら、`README.md` の Microsoft Store 節を「公開中」に更新し、Store リンクを追加する。
-- ポートフォリオ `tonbiattack/tonbiattack.github.io` の Nightshift エントリの入手導線を、Microsoft Store を第一、GitHub Releases を副次に更新する（`docs/portfolio-scope.md` に従う）。
-- `docs/verification.md` の「Partner Center への提出」行を更新する。
-- AI-Context の会話記録に公開結果を追記する。
+- [x] Store ページが公開されたら、`README.md` の Microsoft Store 節を「公開中」に更新し、Store リンクを追加する（2027-01-02 完了）。
+- [x] ポートフォリオ `tonbiattack/tonbiattack.github.io` の Nightshift エントリの入手導線を、Microsoft Store を第一、GitHub Releases を副次に更新する（2027-01-02 完了）。
+- [x] `docs/verification.md` の「Partner Center への提出」行を更新する（2027-01-02 完了）。
+- [x] AI-Context の会話記録に公開結果を追記する（2027-01-02 完了）。
+
+### 公開結果（2027-01-02）
+
+- Store ページ: https://apps.microsoft.com/detail/9P51M2L3ZBR0
+- バージョン: 0.1.2.0（Submission 1、2027-01-02 公開）
+- Partner Center の状態: 「Microsoft Store で取り扱い中」
 
 ## 8. 既知の注意点
 
